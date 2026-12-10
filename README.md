@@ -134,20 +134,16 @@ Aplikasi ini **tidak memiliki halaman login, registrasi, atau manajemen akun**.
 Tidak ada data pengguna yang disimpan; semua perhitungan hanya memakai isian
 form pada halaman tersebut. Cukup buka URL aplikasi dan langsung gunakan.
 
-## Screenshot
+## Bukti Fitur Berjalan
 
-<!-- Letakkan berkas gambar di folder docs/ lalu aktifkan tag gambar di bawah. -->
+### Tampilan awal dengan data contoh
+![Tampilan awal](docs/screenshot-1-awal.png)
 
-| Tampilan Desktop | Tampilan HP |
-| --- | --- |
-| _belum ada gambar_ — simpan sebagai `docs/tampilan-desktop.png` | _belum ada gambar_ — simpan sebagai `docs/tampilan-hp.png` |
+### Validasi input
+![Validasi](docs/screenshot-2-validasi.png)
 
-<!--
-Setelah gambar tersedia, ganti tabel di atas dengan:
-
-![Tampilan desktop](docs/tampilan-desktop.png)
-![Tampilan HP](docs/tampilan-hp.png)
--->
+### Target yang tidak mungkin tercapai
+![Tidak mungkin tercapai](docs/screenshot-3-tidak-mungkin.png)
 
 ## Catatan pengembangan
 
