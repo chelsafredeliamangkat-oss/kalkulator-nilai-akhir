@@ -1,0 +1,359 @@
+/* ============================================================
+   assets/style.css
+   ------------------------------------------------------------
+   Gaya tampilan dasar untuk aplikasi
+   "Kalkulator Nilai Akhir dan Target UAS".
+   Sengaja dibuat sederhana (CSS native, tanpa framework) agar
+   mudah disesuaikan pada tahap pengembangan berikutnya.
+   ============================================================ */
+
+/* ---------- Variabel warna & ukuran dasar ---------- */
+:root {
+    --warna-latar: #f4f6fb;
+    --warna-kartu: #ffffff;
+    --warna-teks: #1f2937;
+    --warna-teks-lembut: #6b7280;
+    --warna-utama: #2563eb;
+    --warna-utama-gelap: #1d4ed8;
+    --warna-garis: #e5e7eb;
+    --warna-galat: #c0261f;
+    --radius: 10px;
+    --jarak: 16px;
+}
+
+/* ---------- Reset ringan ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px;
+    background-color: var(--warna-latar);
+    color: var(--warna-teks);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ---------- Tata letak ---------- */
+.wadah {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.kepala {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.kepala h1 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+}
+
+.subjudul {
+    margin: 0;
+    color: var(--warna-teks-lembut);
+    font-size: 0.95rem;
+}
+
+/* ---------- Kartu / panel ---------- */
+.kartu {
+    margin-bottom: var(--jarak);
+    padding: 20px;
+    background-color: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    border-radius: var(--radius);
+}
+
+.kartu h2 {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+}
+
+/* ---------- Form ---------- */
+/* Satu baris field: label di kiri, input (+ pesan galat) di kanan. */
+.field {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--warna-garis);
+}
+
+.field label {
+    padding-top: 9px;
+    font-weight: 500;
+}
+
+.bobot {
+    color: var(--warna-teks-lembut);
+    font-weight: 400;
+    font-size: 0.85rem;
+}
+
+/* Kolom kanan: input dan pesan galat di bawahnya. */
+.field-kontrol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    width: 160px;
+    max-width: 55%;
+}
+
+.field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--warna-garis);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    text-align: right;
+}
+
+.field input:focus {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 1px;
+    border-color: var(--warna-utama);
+}
+
+/* Penanda field yang gagal validasi. */
+.field-galat input {
+    border-color: var(--warna-galat);
+    background-color: #fff7f7;
+}
+
+.field-galat input:focus {
+    outline-color: var(--warna-galat);
+}
+
+/* Pesan galat merah di bawah field. */
+.galat-field {
+    margin: 0;
+    color: var(--warna-galat);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    text-align: right;
+}
+
+/* ---------- Tombol ---------- */
+.aksi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tombol-utama,
+.tombol-sekunder {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.tombol-utama {
+    background-color: var(--warna-utama);
+    color: #ffffff;
+    border: 1px solid var(--warna-utama);
+}
+
+.tombol-utama:hover {
+    background-color: var(--warna-utama-gelap);
+    border-color: var(--warna-utama-gelap);
+}
+
+.tombol-sekunder {
+    background-color: #ffffff;
+    color: var(--warna-utama);
+    border: 1px solid var(--warna-utama);
+}
+
+.tombol-sekunder:hover {
+    background-color: #eff4ff;
+}
+
+/* ---------- Bagian hasil ---------- */
+.hasil-baris {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--warna-garis);
+}
+
+.hasil-baris:last-of-type {
+    border-bottom: none;
+}
+
+.hasil-label {
+    color: var(--warna-teks-lembut);
+}
+
+.hasil-nilai {
+    font-weight: 700;
+}
+
+.catatan {
+    margin: 12px 0 0;
+    color: var(--warna-teks-lembut);
+    font-size: 0.85rem;
+}
+
+/* ---------- Lencana status (warna ketercapaian) ---------- */
+.lencana {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.status-hijau {
+    background-color: #e7f8ee;
+    color: #14743c;
+    border-color: #a8e0bf;
+}
+
+.status-kuning {
+    background-color: #fef5e0;
+    color: #8a5a00;
+    border-color: #f3d28a;
+}
+
+.status-merah {
+    background-color: #fdecec;
+    color: #a1231f;
+    border-color: #f2b6b4;
+}
+
+/* ---------- Tabel (bobot & skala nilai) ---------- */
+.tabel {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.tabel th,
+.tabel td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--warna-garis);
+    text-align: left;
+}
+
+.tabel thead th {
+    color: var(--warna-teks-lembut);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tabel tfoot th,
+.tabel tfoot td {
+    border-top: 2px solid var(--warna-garis);
+    border-bottom: none;
+    font-weight: 700;
+}
+
+/* Tabel bobot: kolom angka dirata kanan. */
+.tabel-bobot th:last-child,
+.tabel-bobot td:last-child {
+    text-align: right;
+}
+
+/* Baris skala nilai yang memuat target pengguna. */
+.tabel .baris-target td {
+    background-color: #eff4ff;
+}
+
+.tanda-target {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    background-color: #dbe8ff;
+    color: var(--warna-utama-gelap);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Kaki halaman ---------- */
+.kaki {
+    padding: 8px 0 24px;
+    color: var(--warna-teks-lembut);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* ---------- Penyesuaian layar kecil (HP) ---------- */
+@media (max-width: 560px) {
+    body {
+        padding: 16px 12px;
+    }
+
+    .kartu {
+        padding: 16px 14px;
+    }
+
+    /* Form menjadi satu kolom: label di atas, input di bawah. */
+    .field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .field label {
+        padding-top: 0;
+    }
+
+    .field-kontrol {
+        align-items: stretch;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .field input {
+        text-align: left;
+    }
+
+    .galat-field {
+        text-align: left;
+    }
+
+    /* Tombol menjadi selebar kartu agar mudah disentuh. */
+    .aksi {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tombol-utama,
+    .tombol-sekunder {
+        width: 100%;
+    }
+
+    /* Baris hasil menumpuk bila ruang sempit. */
+    .hasil-baris {
+        flex-wrap: wrap;
+    }
+
+    /* Tabel dibuat lebih rapat agar tetap muat di layar HP. */
+    .tabel {
+        font-size: 0.85rem;
+    }
+
+    .tabel th,
+    .tabel td {
+        padding: 8px 6px;
+    }
+}
