@@ -163,3 +163,7 @@ form pada halaman tersebut. Cukup buka URL aplikasi dan langsung gunakan.
 - Angka ditampilkan dalam format Indonesia (contoh: `46,00`).
 - Istilah teknis dan komentar kode sengaja ditulis dalam bahasa Indonesia
   agar mudah dipelajari.
+
+## Penggunaan AI
+Aplikasi ini dibuat dengan bantuan Freebuff. Salinan sesi chat:
+[docs/chat-session.json](docs/chat-session.json)
