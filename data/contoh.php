@@ -16,6 +16,7 @@ return [
     'uts'         => 70, // Nilai UTS contoh
     'target'      => 80, // Target nilai akhir yang ingin dicapai
     'nilai_akhir' => 85, // Nilai akhir contoh untuk fitur konversi huruf
+    'uas_rencana' => 75, // Rencana nilai UAS untuk fitur simulasi nilai akhir
 ];
 
 /*
@@ -26,4 +27,7 @@ return [
  *   dicari (komponen yang nilainya ingin diketahui).
  * - 'nilai_akhir' hanya dipakai fitur "Konversi Nilai Huruf"; angkanya
  *   tidak memengaruhi perhitungan target UAS.
+ * - 'uas_rencana' hanya dipakai fitur "Simulasi Nilai UAS"; angkanya juga
+ *   tidak memengaruhi perhitungan target UAS, karena target UAS mencari
+ *   nilai UAS minimal, bukan memakai nilai UAS yang sudah direncanakan.
  */

@@ -10,6 +10,7 @@
  * 2. hitungUASMinimum()       - nilai UAS minimal agar target tercapai.
  * 3. tentukanStatus()         - status ketercapaian target.
  * 4. nilai_ke_huruf()         - konversi satu nilai akhir menjadi huruf A-E.
+ * 5. hitungNilaiAkhir()       - nilai akhir dari nilai UAS yang direncanakan.
  *
  * Semua bobot diambil dari data/bobot.php agar tidak ada angka
  * yang ditulis ulang di sini.
@@ -171,6 +172,34 @@ function nilai_ke_huruf(float $nilai): ?string
     $baris = cari_skala($nilai);
 
     return $baris === null ? null : $baris['huruf'];
+}
+
+/**
+ * Menghitung nilai akhir mata kuliah dari nilai UAS yang direncanakan.
+ *
+ * Nilai akhir = kontribusi non-UAS + (UAS x bobot UAS / 100)
+ * Kontribusi non-UAS (Kehadiran + Tugas/Kuis + UTS) dihitung oleh
+ * hitungKontribusiNonUAS(), dan bobot UAS diambil dari ambil_bobot().
+ *
+ * Contoh data contoh dengan UAS 75: 46 + (75 x 40/100) = 46 + 30 = 76.
+ *
+ * @param float $kehadiran Nilai kehadiran (skala 0-100).
+ * @param float $tugasKuis Nilai tugas/kuis (skala 0-100).
+ * @param float $uts Nilai UTS (skala 0-100).
+ * @param float $uas Nilai UAS yang direncanakan (skala 0-100).
+ * @return float Nilai akhir (skala 0-100), dibulatkan 2 desimal.
+ */
+function hitungNilaiAkhir(float $kehadiran, float $tugasKuis, float $uts, float $uas): float
+{
+    $bobot = ambil_bobot();
+
+    // Bagian nilai yang sudah pasti masuk.
+    $kontribusiNonUAS = hitungKontribusiNonUAS($kehadiran, $tugasKuis, $uts);
+
+    // Ditambah kontribusi UAS sesuai bobotnya (40% -> 0,4).
+    $nilaiAkhir = $kontribusiNonUAS + ($uas * $bobot['uas'] / 100);
+
+    return round($nilaiAkhir, 2);
 }
 
 /**

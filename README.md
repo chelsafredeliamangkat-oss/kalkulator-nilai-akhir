@@ -42,6 +42,11 @@ masih realistis, sehingga bisa mengatur strategi belajar sebelum UAS.
     `data/skala.php`. Validasi sama seperti fitur pertama (wajib diisi,
     harus angka, rentang 0-100) dan hanya memeriksa field form tersebut,
     sehingga kedua fitur bisa dipakai bergantian tanpa saling mengganggu.
+11. **Simulasi Nilai UAS** — fitur ketiga dengan form, tombol **Simulasikan**,
+    dan kartu hasil sendiri: masukkan Kehadiran, Tugas/Kuis, UTS, dan nilai UAS
+    yang direncanakan, lalu aplikasi menampilkan **nilai akhir** beserta
+    **nilai huruf** dan keterangannya. Berguna untuk mengukur kemungkinan nilai
+    akhir sebelum UAS dikerjakan.
 
 ## Rumus
 
@@ -93,6 +98,22 @@ status = "Masih mungkin tercapai" (85 masih dalam skala 0–100)
 
 Perhitungan dibulatkan ke 2 desimal dan ditampilkan dalam format Indonesia
 (contoh: `46,00`, `85,00`).
+
+**5. Nilai akhir dari simulasi UAS** (fitur ketiga):
+
+```
+nilai akhir = kontribusi non-UAS + (UAS × bobot UAS / 100)
+```
+
+Contoh (data contoh dengan rencana UAS 75):
+
+```
+nilai akhir = 46 + (75 × 40/100) = 46 + 30 = 76,00
+huruf       = B (75 – 84,99) — "Baik"
+```
+
+Huruf ditentukan oleh `nilai_ke_huruf()` memakai skala di `data/skala.php`,
+sedangkan bobot UAS dibaca dari `data/bobot.php`.
 
 ## Skala nilai (acuan target)
 
@@ -179,15 +200,23 @@ form pada halaman tersebut. Cukup buka URL aplikasi dan langsung gunakan.
   - `nilai_ke_huruf($nilai)` — konversi satu nilai 0-100 menjadi huruf A-E
     memakai `cari_skala()`; `null` bila tidak ada rentang yang cocok
     (contoh: 85 -> A, 84,99 -> B).
+  - `hitungNilaiAkhir($kehadiran, $tugasKuis, $uts, $uas)` — nilai akhir =
+    kontribusi non-UAS + (UAS × bobot UAS / 100), dibulatkan 2 desimal
+    (contoh data contoh + UAS 75 -> 76).
   - `bobot_valid()` — masih placeholder untuk validasi total bobot.
 - `index.php` memakai `method="post"` dan tombol `aksi`: `hitung` (menghitung
-  target UAS), `konversi` (mengubah nilai akhir menjadi huruf), atau `contoh`
-  (mengembalikan nilai contoh).
-- Kedua form berbagi satu daftar label `$labelField`, tetapi field-nya dibagi
-  per form lewat `$fieldTargetUAS` dan `$fieldKonversi`. Validasi hanya
-  memeriksa field form yang dikirim, dan galatnya dipisah menjadi
-  `$galatTargetUAS` / `$galatKonversi` agar satu form tidak menyembunyikan
-  hasil form lainnya.
+  target UAS), `konversi` (mengubah nilai akhir menjadi huruf), `simulasi`
+  (menghitung nilai akhir dari rencana UAS), atau `contoh` (mengembalikan
+  nilai contoh). Tombol yang dikirim dipetakan ke daftar field lewat
+  `$fieldPerAksi`.
+- Ketiga form berbagi satu daftar label `$labelField`, tetapi field-nya dibagi
+  per form lewat `$fieldTargetUAS`, `$fieldKonversi`, dan `$fieldSimulasi`.
+  Validasi hanya memeriksa field form yang dikirim, dan galatnya dipisah
+  menjadi `$galatTargetUAS` / `$galatKonversi` / `$galatSimulasi` agar satu
+  form tidak menyembunyikan hasil form lainnya.
+- Field Kehadiran, Tugas/Kuis, dan UTS dipakai di form pertama dan form
+  simulasi, jadi `id`/`for` pada form simulasi diberi awalan (`simulasi-`)
+  agar tidak kembar dalam satu halaman.
 - Validasi memakai aturan berurutan: wajib diisi → harus angka → rentang 0-100.
   Pesan disimpan per field (`$galat[$kunci]`) dan dirender di bawah input.
 - Angka ditampilkan dalam format Indonesia (contoh: `46,00`).
