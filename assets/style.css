@@ -236,6 +236,13 @@ body {
     border-color: #f2b6b4;
 }
 
+/* Lencana huruf mutu pada kartu hasil konversi nilai huruf. */
+.lencana-huruf {
+    background-color: #eff4ff;
+    color: var(--warna-utama-gelap);
+    border-color: #dbe8ff;
+}
+
 /* ---------- Tabel (bobot & skala nilai) ---------- */
 .tabel {
     width: 100%;

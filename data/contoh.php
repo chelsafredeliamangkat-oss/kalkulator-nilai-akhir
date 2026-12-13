@@ -11,10 +11,11 @@
  */
 
 return [
-    'kehadiran'  => 90, // Nilai Kehadiran contoh
-    'tugas_kuis' => 80, // Nilai Tugas/Kuis contoh
-    'uts'        => 70, // Nilai UTS contoh
-    'target'     => 80, // Target nilai akhir yang ingin dicapai
+    'kehadiran'   => 90, // Nilai Kehadiran contoh
+    'tugas_kuis'  => 80, // Nilai Tugas/Kuis contoh
+    'uts'         => 70, // Nilai UTS contoh
+    'target'      => 80, // Target nilai akhir yang ingin dicapai
+    'nilai_akhir' => 85, // Nilai akhir contoh untuk fitur konversi huruf
 ];
 
 /*
@@ -23,4 +24,6 @@ return [
  *   yang dipakai untuk menghitung kebutuhan nilai UAS nanti.
  * - Nilai UAS sengaja belum diisi karena UAS adalah nilai yang
  *   dicari (komponen yang nilainya ingin diketahui).
+ * - 'nilai_akhir' hanya dipakai fitur "Konversi Nilai Huruf"; angkanya
+ *   tidak memengaruhi perhitungan target UAS.
  */

@@ -11,6 +11,9 @@
  *   (wajib isi, harus angka, rentang 0-100). Pesan galat tampil
  *   berwarna merah tepat di bawah field yang bermasalah.
  * - Tombol "Isi Data Contoh" mengembalikan form ke data contoh.
+ * - Fitur kedua (Konversi Nilai Huruf) punya form, tombol "Konversi",
+ *   dan kartu hasil sendiri. Satu nilai akhir 0-100 diubah menjadi
+ *   huruf A-E memakai skala dari data/skala.php.
  *
  * Logika hitung seluruhnya ada di includes/hitung.php.
  * ------------------------------------------------------------
@@ -30,29 +33,51 @@ $bobot = ambil_bobot();
 
 // Label tiap field. Dipakai untuk form, validasi, dan tabel bobot.
 $labelField = [
-    'kehadiran'  => 'Kehadiran',
-    'tugas_kuis' => 'Tugas / Kuis',
-    'uts'        => 'UTS',
-    'target'     => 'Target Nilai Akhir',
+    'kehadiran'   => 'Kehadiran',
+    'tugas_kuis'  => 'Tugas / Kuis',
+    'uts'         => 'UTS',
+    'target'      => 'Target Nilai Akhir',
+    'nilai_akhir' => 'Nilai Akhir',
 ];
+
+// Pembagian field per form. Fitur 1 (target UAS) memakai empat field
+// pertama, fitur 2 (konversi nilai huruf) memakai field nilai akhir.
+// Pemisahan ini membuat tiap form hanya memvalidasi field miliknya,
+// sehingga galat pada satu form tidak mengganggu form lainnya.
+$fieldTargetUAS = ['kehadiran', 'tugas_kuis', 'uts', 'target'];
+$fieldKonversi  = ['nilai_akhir'];
 
 // Isian awal form = data contoh. Disimpan sebagai teks agar saat
 // validasi gagal, ketikan pengguna tetap tampil di form.
-$isian = [
-    'kehadiran'  => (string) $contoh['kehadiran'],
-    'tugas_kuis' => (string) $contoh['tugas_kuis'],
-    'uts'        => (string) $contoh['uts'],
-    'target'     => (string) $contoh['target'],
-];
+$isian = [];
+foreach ($labelField as $kunci => $label) {
+    $isian[$kunci] = (string) $contoh[$kunci];
+}
 
 $galat     = [];    // Pesan galat per field: ['target' => 'Target ...'].
 $nilai     = [];    // Nilai numerik yang sudah lolos validasi.
 $pakaiForm = false; // True bila halaman hasil kiriman form (POST).
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'hitung') {
+// Aksi tombol yang dikirim: 'hitung' (fitur 1), 'konversi' (fitur 2),
+// atau 'contoh' (mengembalikan form ke data contoh).
+$aksi = $_SERVER['REQUEST_METHOD'] === 'POST'
+    ? (string) ($_POST['aksi'] ?? '')
+    : '';
+
+// Kunjungan pertama atau tombol "Isi Data Contoh": seluruh field memakai
+// angka dari data contoh. Nilai ini juga menjadi nilai awal saat validasi.
+foreach ($labelField as $kunci => $label) {
+    $nilai[$kunci] = (float) $contoh[$kunci];
+}
+
+if ($aksi === 'hitung' || $aksi === 'konversi') {
     $pakaiForm = true;
 
-    foreach ($labelField as $kunci => $label) {
+    // Hanya field milik form yang dikirim yang diperiksa.
+    $fieldAktif = $aksi === 'konversi' ? $fieldKonversi : $fieldTargetUAS;
+
+    foreach ($fieldAktif as $kunci) {
+        $label  = $labelField[$kunci];
         $mentah = trim((string) ($_POST[$kunci] ?? ''));
         $isian[$kunci] = $mentah; // Pertahankan ketikan pengguna.
 
@@ -78,24 +103,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'hitung'
 
         $nilai[$kunci] = $angka;
     }
-} else {
-    // Kunjungan pertama atau tombol "Isi Data Contoh":
-    // seluruh field memakai angka dari data contoh.
-    foreach ($labelField as $kunci => $label) {
-        $nilai[$kunci] = (float) $contoh[$kunci];
-    }
 }
 
-// Hitung hasil hanya bila seluruh field valid.
+// Galat dipisah per fitur supaya galat pada satu form tidak
+// menyembunyikan hasil form yang lain.
+$galatTargetUAS = array_intersect_key($galat, array_flip($fieldTargetUAS));
+$galatKonversi  = array_intersect_key($galat, array_flip($fieldKonversi));
+
+// Hitung hasil hanya bila field milik fitur tersebut valid.
 // Hasil tetap tampil pada kunjungan pertama karena nilai awal = data contoh.
 $kontribusi = null;
 $uasMinimum = null;
 $status     = null;
 
-if ($galat === []) {
+if ($galatTargetUAS === []) {
     $kontribusi = hitungKontribusiNonUAS($nilai['kehadiran'], $nilai['tugas_kuis'], $nilai['uts']);
     $uasMinimum = hitungUASMinimum($nilai['target'], $kontribusi);
     $status     = tentukanStatus($uasMinimum);
+}
+
+// ------ Fitur 2: konversi nilai akhir menjadi nilai huruf ------
+$hurufKonversi = null; // Huruf mutu hasil konversi (A-E).
+$barisHuruf    = null; // Baris skala yang cocok (untuk keterangan & rentang).
+
+if ($galatKonversi === []) {
+    $hurufKonversi = nilai_ke_huruf($nilai['nilai_akhir']);
+    $barisHuruf    = cari_skala($nilai['nilai_akhir']);
 }
 
 // Warna status: hijau untuk tercapai, kuning masih mungkin, merah tidak mungkin.
@@ -119,7 +152,7 @@ function angka_rapi(float $angka): string
 }
 
 // Target yang dipakai untuk menandai skala nilai (hanya bila isian valid).
-$targetAktif = $galat === [] ? $nilai['target'] : null;
+$targetAktif = $galatTargetUAS === [] ? $nilai['target'] : null;
 $hurufTarget = null;
 
 if ($targetAktif !== null) {
@@ -156,7 +189,8 @@ if ($targetAktif !== null) {
             <h2>Nilai Komponen</h2>
 
             <form action="index.php" method="post" class="form-nilai" novalidate>
-                <?php foreach ($labelField as $kunci => $label): ?>
+                <?php foreach ($fieldTargetUAS as $kunci): ?>
+                    <?php $label = $labelField[$kunci]; ?>
                     <?php $adaGalat = isset($galat[$kunci]); ?>
                     <div class="field<?= $adaGalat ? ' field-galat' : '' ?>">
                         <label for="<?= htmlspecialchars($kunci) ?>">
@@ -203,7 +237,7 @@ if ($targetAktif !== null) {
         <section class="kartu hasil">
             <h2>Hasil</h2>
 
-            <?php if ($galat !== []): ?>
+            <?php if ($galatTargetUAS !== []): ?>
                 <p class="catatan">
                     Hasil belum dapat dihitung karena masih ada isian yang belum valid.
                     Perbaiki isian yang ditandai merah pada form.
@@ -234,6 +268,101 @@ if ($targetAktif !== null) {
                         meskipun UAS mendapat nilai sempurna.
                     </p>
                 <?php endif; ?>
+            <?php endif; ?>
+        </section>
+
+        <!-- =========================================================
+             FITUR 2: Konversi Nilai Huruf
+             Form terpisah dengan tombol sendiri. Satu nilai akhir
+             0-100 diubah menjadi huruf A-E memakai skala nilai
+             dari data/skala.php (lewat nilai_ke_huruf()).
+             ========================================================= -->
+        <section class="kartu">
+            <h2>Konversi Nilai Huruf</h2>
+            <p class="catatan">
+                Masukkan satu nilai akhir (0-100) untuk melihat nilai huruf
+                dan keterangannya menurut skala nilai.
+            </p>
+
+            <form action="index.php" method="post" class="form-nilai" novalidate>
+                <?php foreach ($fieldKonversi as $kunci): ?>
+                    <?php $label = $labelField[$kunci]; ?>
+                    <?php $adaGalat = isset($galat[$kunci]); ?>
+                    <div class="field<?= $adaGalat ? ' field-galat' : '' ?>">
+                        <label for="<?= htmlspecialchars($kunci) ?>">
+                            <?= htmlspecialchars($label) ?>
+                            <span class="bobot">(skala 0-100)</span>
+                        </label>
+
+                        <div class="field-kontrol">
+                            <input
+                                type="number"
+                                id="<?= htmlspecialchars($kunci) ?>"
+                                name="<?= htmlspecialchars($kunci) ?>"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                inputmode="decimal"
+                                value="<?= htmlspecialchars($isian[$kunci]) ?>"
+                                <?= $adaGalat ? 'aria-invalid="true"' : '' ?>
+                                <?php if ($adaGalat): ?>
+                                    aria-describedby="galat-<?= htmlspecialchars($kunci) ?>"
+                                <?php endif; ?>
+                            >
+
+                            <?php if ($adaGalat): ?>
+                                <!-- Pesan galat merah di bawah field -->
+                                <p class="galat-field" id="galat-<?= htmlspecialchars($kunci) ?>">
+                                    <?= htmlspecialchars($galat[$kunci]) ?>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+
+                <div class="aksi">
+                    <button type="submit" name="aksi" value="konversi" class="tombol-utama">Konversi</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Hasil konversi nilai huruf (kartu sendiri) -->
+        <section class="kartu hasil">
+            <h2>Hasil Konversi</h2>
+
+            <?php if ($galatKonversi !== []): ?>
+                <p class="catatan">
+                    Hasil konversi belum dapat ditampilkan karena isian belum valid.
+                    Perbaiki isian yang ditandai merah pada form konversi.
+                </p>
+            <?php elseif ($hurufKonversi === null || $barisHuruf === null): ?>
+                <p class="catatan">
+                    Nilai tersebut tidak masuk rentang huruf mana pun pada skala nilai.
+                    Periksa kembali data/skala.php.
+                </p>
+            <?php else: ?>
+                <div class="hasil-baris">
+                    <span class="hasil-label">Nilai Akhir</span>
+                    <span class="hasil-nilai"><?= htmlspecialchars(format_angka($nilai['nilai_akhir'])) ?></span>
+                </div>
+
+                <div class="hasil-baris">
+                    <span class="hasil-label">Nilai Huruf</span>
+                    <span class="lencana lencana-huruf"><?= htmlspecialchars($hurufKonversi) ?></span>
+                </div>
+
+                <div class="hasil-baris">
+                    <span class="hasil-label">Keterangan</span>
+                    <span class="hasil-nilai"><?= htmlspecialchars($barisHuruf['keterangan']) ?></span>
+                </div>
+
+                <p class="catatan">
+                    Nilai <?= htmlspecialchars(format_angka($nilai['nilai_akhir'])) ?>
+                    berada pada rentang
+                    <?= htmlspecialchars(angka_rapi((float) $barisHuruf['min'])) ?>
+                    &ndash;
+                    <?= htmlspecialchars(angka_rapi((float) $barisHuruf['maks'])) ?>.
+                </p>
             <?php endif; ?>
         </section>
 

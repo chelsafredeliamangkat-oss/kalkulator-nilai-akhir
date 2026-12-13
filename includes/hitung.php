@@ -9,6 +9,7 @@
  * 1. hitungKontribusiNonUAS() - jumlah kontribusi Kehadiran, Tugas/Kuis, UTS.
  * 2. hitungUASMinimum()       - nilai UAS minimal agar target tercapai.
  * 3. tentukanStatus()         - status ketercapaian target.
+ * 4. nilai_ke_huruf()         - konversi satu nilai akhir menjadi huruf A-E.
  *
  * Semua bobot diambil dari data/bobot.php agar tidak ada angka
  * yang ditulis ulang di sini.
@@ -112,6 +113,64 @@ function tentukanStatus(float $uasMinimum): string
     }
 
     return 'Tidak mungkin tercapai';
+}
+
+/**
+ * Mengambil skala nilai huruf dari data/skala.php.
+ * Hasil di-cache (static) supaya berkas data cukup dibaca sekali.
+ *
+ * @return array Daftar baris skala nilai (huruf, min, maks, keterangan).
+ */
+function ambil_skala(): array
+{
+    static $skala = null;
+
+    if ($skala === null) {
+        $skala = require __DIR__ . '/../data/skala.php';
+    }
+
+    return $skala;
+}
+
+/**
+ * Mencari baris skala nilai yang memuat sebuah nilai akhir.
+ *
+ * Rentang dibaca berurutan dari nilai tertinggi (A) ke terendah (E),
+ * dan baris pertama yang cocok langsung dikembalikan.
+ *
+ * Contoh: 82,50 -> baris B (75 - 84,99).
+ *
+ * @param float $nilai Nilai akhir pada skala 0-100.
+ * @return array|null Baris skala yang cocok, atau null bila tidak ada.
+ */
+function cari_skala(float $nilai): ?array
+{
+    foreach (ambil_skala() as $baris) {
+        if ($nilai >= $baris['min'] && $nilai <= $baris['maks']) {
+            return $baris;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Mengubah satu nilai akhir (0-100) menjadi nilai huruf.
+ *
+ * Huruf diambil dari skala di data/skala.php, sehingga ambang batas
+ * cukup diubah di satu berkas data.
+ *
+ * Contoh: 85 -> "A", 84,99 -> "B", 20 -> "E".
+ *
+ * @param float $nilai Nilai akhir pada skala 0-100.
+ * @return string|null Huruf mutu (A-E), atau null bila tidak ada rentang
+ *                     yang cocok (misalnya data skala tidak lengkap).
+ */
+function nilai_ke_huruf(float $nilai): ?string
+{
+    $baris = cari_skala($nilai);
+
+    return $baris === null ? null : $baris['huruf'];
 }
 
 /**

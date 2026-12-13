@@ -36,6 +36,12 @@ masih realistis, sehingga bisa mengatur strategi belajar sebelum UAS.
 8. Tampilan responsif: pada layar HP (≤ 560px) form menjadi satu kolom,
    tombol melebar penuh, dan tabel tetap muat di layar.
 9. **Tidak perlu login** — aplikasi langsung bisa dipakai (lihat catatan di bawah).
+10. **Konversi Nilai Huruf** — fitur kedua dengan form, tombol **Konversi**,
+    dan kartu hasil sendiri: masukkan satu nilai akhir 0-100, aplikasi
+    menampilkan nilai huruf (A-E), keterangannya, dan rentangnya sesuai
+    `data/skala.php`. Validasi sama seperti fitur pertama (wajib diisi,
+    harus angka, rentang 0-100) dan hanya memeriksa field form tersebut,
+    sehingga kedua fitur bisa dipakai bergantian tanpa saling mengganggu.
 
 ## Rumus
 
@@ -65,6 +71,17 @@ Bila hasilnya negatif, nilai dijadikan **0** (target sudah tercapai tanpa UAS).
 | `0` | Tercapai |
 | `1 – 100` | Masih mungkin tercapai |
 | `> 100` | Tidak mungkin tercapai |
+
+**4. Konversi nilai akhir ke nilai huruf** (fitur kedua):
+
+Nilai akhir dicocokkan ke rentang pada `data/skala.php`; baris pertama yang
+memuat nilai tersebut menentukan huruf dan keterangannya.
+
+```
+85    -> A (85 - 100)   "Sangat baik"
+82,50 -> B (75 - 84,99) "Baik"
+20    -> E (0 - 54,99)  "Sangat kurang"
+```
 
 **Contoh** (data contoh: kehadiran 90, tugas/kuis 80, UTS 70, target 80):
 
@@ -155,9 +172,22 @@ form pada halaman tersebut. Cukup buka URL aplikasi dan langsung gunakan.
     minimal 0 (contoh: 85).
   - `tentukanStatus($uasMinimum)` — `Tercapai` (0), `Masih mungkin tercapai` (1-100),
     `Tidak mungkin tercapai` (> 100).
+  - `ambil_skala()` — memuat skala nilai dari `data/skala.php` (di-cache).
+  - `cari_skala($nilai)` — mencari satu baris skala (huruf, min, maks,
+    keterangan) yang memuat nilai akhir; `null` bila tidak ada yang cocok.
+    Contoh: 82,50 -> baris B.
+  - `nilai_ke_huruf($nilai)` — konversi satu nilai 0-100 menjadi huruf A-E
+    memakai `cari_skala()`; `null` bila tidak ada rentang yang cocok
+    (contoh: 85 -> A, 84,99 -> B).
   - `bobot_valid()` — masih placeholder untuk validasi total bobot.
-- `index.php` memakai `method="post"` dan tombol `aksi`: `hitung` (menghitung)
-  atau `contoh` (mengembalikan nilai contoh).
+- `index.php` memakai `method="post"` dan tombol `aksi`: `hitung` (menghitung
+  target UAS), `konversi` (mengubah nilai akhir menjadi huruf), atau `contoh`
+  (mengembalikan nilai contoh).
+- Kedua form berbagi satu daftar label `$labelField`, tetapi field-nya dibagi
+  per form lewat `$fieldTargetUAS` dan `$fieldKonversi`. Validasi hanya
+  memeriksa field form yang dikirim, dan galatnya dipisah menjadi
+  `$galatTargetUAS` / `$galatKonversi` agar satu form tidak menyembunyikan
+  hasil form lainnya.
 - Validasi memakai aturan berurutan: wajib diisi → harus angka → rentang 0-100.
   Pesan disimpan per field (`$galat[$kunci]`) dan dirender di bawah input.
 - Angka ditampilkan dalam format Indonesia (contoh: `46,00`).
