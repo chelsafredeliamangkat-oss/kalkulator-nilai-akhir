@@ -146,8 +146,15 @@ function ambil_skala(): array
  */
 function cari_skala(float $nilai): ?array
 {
+    // Nilai di luar skala 0-100 tidak punya huruf.
+    if ($nilai < 0 || $nilai > 100) {
+        return null;
+    }
+
+    // Baris diurutkan dari A (tertinggi) ke E. Cukup memeriksa batas bawah
+    // supaya tidak ada celah di antara dua rentang (misalnya 84,99 dan 85).
     foreach (ambil_skala() as $baris) {
-        if ($nilai >= $baris['min'] && $nilai <= $baris['maks']) {
+        if ($nilai >= $baris['min']) {
             return $baris;
         }
     }
